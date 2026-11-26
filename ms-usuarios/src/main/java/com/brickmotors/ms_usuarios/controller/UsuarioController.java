@@ -1,5 +1,14 @@
 package com.brickmotors.ms_usuarios.controller;
 
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.CacheControl;
+import jakarta.validation.constraints.NotNull;
+import jakarta.servlet.http.HttpServletRequest;
+import com.brickmotors.ms_usuarios.model.Rol;
+import com.brickmotors.ms_usuarios.config.SesionJwt;
+import com.brickmotors.ms_usuarios.config.Acceso;
+
 import java.net.URI;
 import java.util.List;
 
@@ -32,7 +41,10 @@ public class UsuarioController {
 
     private final UsuarioService usuarioService;
 
-    public UsuarioController(UsuarioService usuarioService) {
+    private final SesionJwt sesiones;
+
+    public UsuarioController(UsuarioService usuarioService, SesionJwt sesiones) {
+        this.sesiones = sesiones;
         this.usuarioService = usuarioService;
     }
 
@@ -55,6 +67,7 @@ public class UsuarioController {
             @ApiResponse(responseCode = "400", description = "Datos inválidos"),
             @ApiResponse(responseCode = "409", description = "Correo ya registrado")
     })
+    @Acceso(Acceso.Nivel.PUBLICO)
     public ResponseEntity<UsuarioResponse> registrar(@Valid @RequestBody UsuarioRequest request) {
         UsuarioResponse creado = usuarioService.registrar(request);
         return ResponseEntity.created(URI.create("/api/v1/usuarios/" + creado.id())).body(creado);
@@ -66,8 +79,38 @@ public class UsuarioController {
             @ApiResponse(responseCode = "200", description = "Credenciales correctas"),
             @ApiResponse(responseCode = "401", description = "Correo o contraseña incorrectos")
     })
-    public ResponseEntity<UsuarioResponse> login(@Valid @RequestBody LoginRequest request) {
-        return ResponseEntity.ok(usuarioService.login(request));
+    @Acceso(Acceso.Nivel.PUBLICO)
+    public ResponseEntity<SesionJwt.Credenciales> login(@Valid @RequestBody LoginRequest request, HttpServletRequest http, @RequestHeader("X-Brick-Client") String client) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(sesiones.iniciar(http, usuarioService.login(request)));
+    }
+
+    @PostMapping("/renovar")
+    @Acceso(Acceso.Nivel.PUBLICO)
+    public ResponseEntity<?> renovar(HttpServletRequest http,
+            @RequestHeader("X-Brick-Client") String client) {
+        var credenciales = sesiones.renovar(http);
+        return credenciales == null ? ResponseEntity.status(401).build()
+                : ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(credenciales);
+    }
+
+    @PostMapping("/salir")
+    @Acceso(Acceso.Nivel.PUBLICO)
+    public ResponseEntity<Void> salir(HttpServletRequest http,
+            @RequestHeader("X-Brick-Client") String client) {
+        var session = http.getSession(false);
+        if (session != null) session.invalidate();
+        return ResponseEntity.noContent().build();
+    }
+
+    public record Personal(@Valid @NotNull UsuarioRequest usuario,
+            @NotNull Rol rol) {}
+
+    @PostMapping("/personal")
+    @Transactional
+    public ResponseEntity<UsuarioResponse> personal(@Valid @RequestBody Personal datos) {
+        var creado = usuarioService.registrar(datos.usuario());
+        var usuario = usuarioService.actualizar(creado.id(), new ActualizarUsuarioRequest(creado.nombre(), creado.correo(), datos.rol()));
+        return ResponseEntity.created(URI.create("/api/v1/usuarios/" + usuario.id())).body(usuario);
     }
 
     @PutMapping("/{id}")

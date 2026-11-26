@@ -1,5 +1,7 @@
 package com.brickmotors.ms_usuarios.controller;
 
+import com.brickmotors.ms_usuarios.config.Acceso;
+
 import java.net.URI;
 import java.util.List;
 
@@ -34,18 +36,21 @@ public class CategoriaController {
 
     @GetMapping
     @Operation(summary = "Listar categorías")
+    @Acceso(Acceso.Nivel.PUBLICO)
     public ResponseEntity<List<CategoriaResponse>> listar() {
         return ResponseEntity.ok(categoriaService.listar());
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Obtener una categoría")
+    @Acceso(Acceso.Nivel.PUBLICO)
     public ResponseEntity<CategoriaResponse> obtener(@PathVariable("id") Long id) {
         return ResponseEntity.ok(categoriaService.obtenerPorId(id));
     }
 
     @PostMapping
     @Operation(summary = "Crear una categoría")
+    @Acceso(Acceso.Nivel.PERSONAL)
     public ResponseEntity<CategoriaResponse> crear(@Valid @RequestBody CategoriaRequest request) {
         CategoriaResponse creada = categoriaService.crear(request);
         return ResponseEntity.created(URI.create("/api/v1/categorias/" + creada.id())).body(creada);
@@ -53,6 +58,7 @@ public class CategoriaController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Actualizar una categoría")
+    @Acceso(Acceso.Nivel.PERSONAL)
     public ResponseEntity<CategoriaResponse> actualizar(@PathVariable("id") Long id,
                                                         @Valid @RequestBody CategoriaRequest request) {
         return ResponseEntity.ok(categoriaService.actualizar(id, request));
@@ -60,6 +66,7 @@ public class CategoriaController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Eliminar una categoría (solo si no tiene productos)")
+    @Acceso(Acceso.Nivel.PERSONAL)
     public ResponseEntity<Void> eliminar(@PathVariable("id") Long id) {
         categoriaService.eliminar(id);
         return ResponseEntity.noContent().build();

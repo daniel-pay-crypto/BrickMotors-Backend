@@ -1,5 +1,9 @@
 package com.brickmotors.ms_usuarios.controller;
 
+import org.springframework.web.bind.annotation.RequestAttribute;
+import com.brickmotors.ms_usuarios.dto.UsuarioResponse;
+import com.brickmotors.ms_usuarios.config.Acceso;
+
 import java.net.URI;
 import java.util.List;
 
@@ -43,26 +47,32 @@ public class PedidoController {
             @ApiResponse(responseCode = "404", description = "Usuario o producto no existe"),
             @ApiResponse(responseCode = "409", description = "Stock insuficiente")
     })
-    public ResponseEntity<PedidoResponse> crear(@Valid @RequestBody PedidoRequest request) {
-        PedidoResponse creado = pedidoService.crear(request);
+    @Acceso(Acceso.Nivel.SESION)
+    public ResponseEntity<PedidoResponse> crear(@Valid @RequestBody PedidoRequest request, @RequestAttribute("titular") UsuarioResponse titular) {
+        PedidoResponse creado = pedidoService.crear(new PedidoRequest(titular.id(), request.items()));
         return ResponseEntity.created(URI.create("/api/v1/pedidos/" + creado.id())).body(creado);
     }
 
     @GetMapping
     @Operation(summary = "Listar pedidos (opcional: ?usuarioId= para 'Mis pedidos')")
+    @Acceso(Acceso.Nivel.SESION)
     public ResponseEntity<List<PedidoResponse>> listar(
-            @RequestParam(name = "usuarioId", required = false) Long usuarioId) {
-        return ResponseEntity.ok(pedidoService.listar(usuarioId));
+            @RequestParam(name = "usuarioId", required = false) Long usuarioId, @RequestAttribute("titular") UsuarioResponse titular) {
+        return ResponseEntity.ok(pedidoService.listar((titular.esAdmin() || "VENDEDOR".equals(titular.rol())) ? usuarioId : titular.id()));
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Obtener un pedido con su detalle")
-    public ResponseEntity<PedidoResponse> obtener(@PathVariable("id") Long id) {
-        return ResponseEntity.ok(pedidoService.obtenerPorId(id));
+    @Acceso(Acceso.Nivel.SESION)
+    public ResponseEntity<PedidoResponse> obtener(@PathVariable("id") Long id, @RequestAttribute("titular") UsuarioResponse titular) {
+        var pedido = pedidoService.obtenerPorId(id);
+        if (!titular.esAdmin() && !"VENDEDOR".equals(titular.rol()) && !titular.id().equals(pedido.usuarioId())) return ResponseEntity.status(403).build();
+        return ResponseEntity.ok(pedido);
     }
 
     @PatchMapping("/{id}/estado")
     @Operation(summary = "Cambiar el estado de un pedido (CANCELADO devuelve el stock)")
+    @Acceso(Acceso.Nivel.PERSONAL)
     public ResponseEntity<PedidoResponse> cambiarEstado(@PathVariable("id") Long id,
                                                         @Valid @RequestBody EstadoPedidoRequest request) {
         return ResponseEntity.ok(pedidoService.cambiarEstado(id, request.estado()));

@@ -1,5 +1,7 @@
 package com.brickmotors.ms_usuarios.controller;
 
+import com.brickmotors.ms_usuarios.config.Acceso;
+
 import java.net.URI;
 import java.util.List;
 
@@ -34,6 +36,7 @@ public class ContactoController {
 
     @PostMapping
     @Operation(summary = "Enviar un mensaje de contacto")
+    @Acceso(Acceso.Nivel.PUBLICO)
     public ResponseEntity<MensajeContactoResponse> enviar(@Valid @RequestBody MensajeContactoRequest request) {
         MensajeContactoResponse creado = contactoService.enviar(request);
         return ResponseEntity.created(URI.create("/api/v1/contacto/" + creado.id())).body(creado);
@@ -41,18 +44,21 @@ public class ContactoController {
 
     @GetMapping
     @Operation(summary = "Listar mensajes (panel de administración)")
+    @Acceso(Acceso.Nivel.PERSONAL)
     public ResponseEntity<List<MensajeContactoResponse>> listar() {
         return ResponseEntity.ok(contactoService.listar());
     }
 
     @PatchMapping("/{id}/leido")
     @Operation(summary = "Marcar un mensaje como leído")
+    @Acceso(Acceso.Nivel.PERSONAL)
     public ResponseEntity<MensajeContactoResponse> marcarLeido(@PathVariable("id") Long id) {
         return ResponseEntity.ok(contactoService.marcarLeido(id));
     }
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Eliminar un mensaje")
+    @Acceso(Acceso.Nivel.PERSONAL)
     public ResponseEntity<Void> eliminar(@PathVariable("id") Long id) {
         contactoService.eliminar(id);
         return ResponseEntity.noContent().build();

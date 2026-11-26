@@ -1,5 +1,7 @@
 package com.brickmotors.ms_usuarios.controller;
 
+import com.brickmotors.ms_usuarios.config.Acceso;
+
 import java.net.URI;
 import java.util.List;
 
@@ -35,6 +37,7 @@ public class ProductoController {
 
     @GetMapping
     @Operation(summary = "Listar productos (opcional: ?categoriaId=)")
+    @Acceso(Acceso.Nivel.PUBLICO)
     public ResponseEntity<List<ProductoResponse>> listar(
             @RequestParam(name = "categoriaId", required = false) Long categoriaId) {
         return ResponseEntity.ok(productoService.listar(categoriaId));
@@ -42,12 +45,14 @@ public class ProductoController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Obtener un producto")
+    @Acceso(Acceso.Nivel.PUBLICO)
     public ResponseEntity<ProductoResponse> obtener(@PathVariable("id") Long id) {
         return ResponseEntity.ok(productoService.obtenerPorId(id));
     }
 
     @PostMapping
     @Operation(summary = "Crear un producto")
+    @Acceso(Acceso.Nivel.PERSONAL)
     public ResponseEntity<ProductoResponse> crear(@Valid @RequestBody ProductoRequest request) {
         ProductoResponse creado = productoService.crear(request);
         return ResponseEntity.created(URI.create("/api/v1/productos/" + creado.id())).body(creado);
@@ -55,6 +60,7 @@ public class ProductoController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Actualizar un producto")
+    @Acceso(Acceso.Nivel.PERSONAL)
     public ResponseEntity<ProductoResponse> actualizar(@PathVariable("id") Long id,
                                                        @Valid @RequestBody ProductoRequest request) {
         return ResponseEntity.ok(productoService.actualizar(id, request));
@@ -62,6 +68,7 @@ public class ProductoController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Eliminar un producto (solo si no está en pedidos)")
+    @Acceso(Acceso.Nivel.PERSONAL)
     public ResponseEntity<Void> eliminar(@PathVariable("id") Long id) {
         productoService.eliminar(id);
         return ResponseEntity.noContent().build();

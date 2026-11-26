@@ -1,5 +1,7 @@
 package com.brickmotors.ms_usuarios.exception;
 
+import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -81,6 +83,21 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErrorResponse> handleRuta(NoResourceFoundException ex) {
         return construir(HttpStatus.NOT_FOUND, "Ruta no encontrada", "La ruta solicitada no existe.", null);
+    }
+
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> conflictoConcurrente() {
+        return construir(HttpStatus.CONFLICT, "Datos actualizados", "El stock o el pedido ha cambiado. Revisa los datos e inténtalo nuevamente.", null);
+    }
+
+    @ExceptionHandler(ArithmeticException.class)
+    public ResponseEntity<ErrorResponse> fueraDeRango() {
+        return construir(HttpStatus.BAD_REQUEST, "Cantidad inválida", "El pedido supera el importe máximo.", null);
+    }
+
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ResponseEntity<ErrorResponse> faltaCabecera() {
+        return construir(HttpStatus.BAD_REQUEST, "Solicitud inválida", "Falta una cabecera obligatoria.", null);
     }
 
     @ExceptionHandler(Exception.class)
