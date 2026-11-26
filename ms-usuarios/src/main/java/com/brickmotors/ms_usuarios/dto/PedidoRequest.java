@@ -12,6 +12,6 @@ public record PedidoRequest(
         Long usuarioId,
 
         @NotEmpty(message = "El carrito está vacío.")
-        List<@Valid ItemPedidoRequest> items
+        List<@NotNull @Valid ItemPedidoRequest> items
 ) {
 }

@@ -47,7 +47,7 @@ public class PedidoService {
 
         // Si el mismo producto viene dos veces en el carrito, se suman las cantidades
         Map<Long, Integer> cantidades = new LinkedHashMap<>();
-        request.items().forEach(i -> cantidades.merge(i.productoId(), i.cantidad(), Integer::sum));
+        request.items().forEach(i -> cantidades.merge(i.productoId(), i.cantidad(), Math::addExact));
 
         Pedido pedido = new Pedido();
         pedido.setUsuario(usuario);
@@ -65,7 +65,7 @@ public class PedidoService {
             producto.setStock(producto.getStock() - cantidad);
 
             int descuento = producto.getDescuento() == null ? 0 : producto.getDescuento();
-            int subtotal = ProductoService.calcularPrecioFinal(producto.getPrecio(), descuento) * cantidad;
+            int subtotal = Math.multiplyExact(ProductoService.calcularPrecioFinal(producto.getPrecio(), descuento), cantidad);
 
             DetallePedido detalle = new DetallePedido();
             detalle.setProducto(producto);
@@ -76,7 +76,7 @@ public class PedidoService {
             detalle.setSubtotal(subtotal);
             pedido.agregarDetalle(detalle);
 
-            total += subtotal;
+            total = Math.addExact(total, subtotal);
         }
         pedido.setTotal(total);
 

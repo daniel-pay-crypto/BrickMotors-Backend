@@ -28,6 +28,9 @@ import lombok.Setter;
 @NoArgsConstructor
 public class Pedido {
 
+    @jakarta.persistence.Version
+    private Long version;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

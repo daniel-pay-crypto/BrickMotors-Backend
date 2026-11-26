@@ -19,6 +19,9 @@ import lombok.Setter;
 @NoArgsConstructor
 public class Producto {
 
+    @jakarta.persistence.Version
+    private Long version;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
