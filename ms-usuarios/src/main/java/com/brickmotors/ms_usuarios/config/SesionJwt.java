@@ -1,18 +1,26 @@
 package com.brickmotors.ms_usuarios.config;
 
-import java.util.UUID;
-import com.brickmotors.ms_usuarios.exception.ResourceNotFoundException;
 import java.time.Instant;
 import java.util.Date;
+import java.util.UUID;
+
 import javax.crypto.SecretKey;
-import com.brickmotors.ms_usuarios.dto.UsuarioResponse;
-import com.brickmotors.ms_usuarios.service.UsuarioService;
-import io.jsonwebtoken.*;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
-import jakarta.servlet.http.*;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import com.brickmotors.ms_usuarios.dto.UsuarioResponse;
+import com.brickmotors.ms_usuarios.exception.ResourceNotFoundException;
+import com.brickmotors.ms_usuarios.service.UsuarioService;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 @Service
 public class SesionJwt {
