@@ -55,9 +55,9 @@ class UsuarioServiceIntegrationTest {
     }
 
     @Test
-    void login_adminInicial_esAdmin() {
-        UsuarioResponse admin = usuarioService.login(new LoginRequest("admin@gmail.com", "Admin123"));
-        assertTrue(admin.esAdmin());
+    void login_adminInicialDeshabilitado() {
+        assertThrows(CredencialesInvalidasException.class, () ->
+                usuarioService.login(new LoginRequest("admin@gmail.com", "Admin123")));
     }
 
     @Test
